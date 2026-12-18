@@ -1,10 +1,10 @@
 package com.snakelive.tiktok.game
 
 // ---- Ayarlanabilir sabitler ----
-/** Tahta kenarı (hücre). Hamilton halkası için ÇİFT sayı olmalı. */
-const val BOARD_SIZE = 12
+/** Tahta kenarı (hücre). ÇİFT sayı olmalı. Büyütürsen kareler küçülür (ör. 24), tahta ekran boyutu aynı kalır. */
+const val BOARD_SIZE = 20
 /** Normal adım süresi (ms). */
-const val SPEED_MS = 120L
+const val SPEED_MS = 80L
 /** Açılışta üretilecek rota sayısı. */
 const val ROUTE_COUNT = 200
 /** İlk yemin rota üzerindeki indeksi. */
@@ -20,3 +20,11 @@ const val GIFT_SPEED_FACTOR = 1.5
 const val MIN_STEP_MS = 30L
 const val ROUND_BANNER_MS = 1000L
 const val DEFAULT_TIKFINITY_URL = "ws://127.0.0.1:21213/"
+
+// ---- Hediye yemleri (TikTok'tan gelen hediyeler tahtaya düşer) ----
+/** Tahtada aynı anda bulunabilecek en fazla hediye yemi. */
+const val MAX_GIFT_ITEMS = 8
+/** Hediye, yılanın başının en fazla kaç adım ilerisine düşer. */
+const val GIFT_MAX_AHEAD = 60
+/** Hediye yemi yenince taban puan (+ elmas değeri). Yılan UZAMAZ, rota bozulmaz. */
+const val GIFT_BONUS_POINTS = 50

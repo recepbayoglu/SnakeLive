@@ -13,7 +13,7 @@ import org.json.JSONObject
 import java.util.concurrent.TimeUnit
 
 sealed interface LiveEvent {
-    data object Gift : LiveEvent
+    data class Gift(val giftName: String, val nickname: String, val diamonds: Int) : LiveEvent
     data object Like : LiveEvent
     data class Comment(val text: String) : LiveEvent
 }
@@ -84,7 +84,16 @@ class TikTokBridge(initialUrl: String) {
             val o = JSONObject(text)
             val data = o.optJSONObject("data")
             when (o.optString("event").lowercase()) {
-                "gift" -> _events.tryEmit(LiveEvent.Gift)
+                "gift" -> {
+                    val diamonds = if (data == null) 0 else data.optInt("diamondCount", data.optInt("diamond_count", 0))
+                    _events.tryEmit(
+                        LiveEvent.Gift(
+                            giftName = data.str("giftName", "gift_name", "name"),
+                            nickname = data.str("nickname", "uniqueId", "user"),
+                            diamonds = diamonds
+                        )
+                    )
+                }
                 "like" -> _events.tryEmit(LiveEvent.Like)
                 "chat", "comment" -> {
                     val c = data?.optString("comment").orEmpty().ifEmpty { data?.optString("text").orEmpty() }
@@ -93,4 +102,14 @@ class TikTokBridge(initialUrl: String) {
             }
         } catch (_: JSONException) { /* tanınmayan mesaj: yok say */ }
     }
+}
+
+/** JSON nesnesinden verilen anahtarlardan ilk dolu olanı okur. */
+private fun JSONObject?.str(vararg keys: String): String {
+    if (this == null) return ""
+    for (k in keys) {
+        val v = optString(k, "")
+        if (v.isNotEmpty() && v != "null") return v
+    }
+    return ""
 }
